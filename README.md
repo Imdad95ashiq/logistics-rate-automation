@@ -2,7 +2,7 @@
 
 Python tool that checks newly generated transport rates against the existing valid rates. It reads messy Excel exports (several worksheets, header in row 7, 38 columns), cleans and validates every record, matches rates on a composite key and route, calculates the differences and writes a formatted Excel report. A Streamlit dashboard sits on top for interactive use.
 
-> **Portfolio project.** I built this on my own as an independent demonstration. It is inspired by rate validation work I did in Excel and Python as a working student in shipping logistics: extracting rate sheets, building matching keys and comparing existing with generated rates. It contains no employer code, data, rates, contract numbers or rules; every company, contract, depot and amount here is synthetic. The dashboard, tests, CI, configurable tolerances and analytics are extensions I added for this portfolio version.
+> **Portfolio project.** An independent demonstration, not employer software. It is inspired by rate validation work I did in Excel and Python as a working student in shipping logistics: extracting rate sheets, building matching keys and comparing existing with generated rates. It contains no employer code, data, rates, contract numbers or rules; every company, contract, depot and amount here is synthetic. The dashboard, tests, CI, configurable tolerances and analytics are extensions in this portfolio version.
 
 ![Overview](screenshots/01_overview.png)
 
