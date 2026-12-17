@@ -1,0 +1,75 @@
+# RateFlow settings: column mappings, matching rules, tolerances and validation policy.
+# Everything here is configurable; nothing about the matching is hard-coded.
+
+input:
+  valid_rates: data/sample/valid_transport_rates.xlsx
+  generated_rates: data/sample/generated_transport_rates.xlsx
+  sheets: null          # null = every worksheet, or a list such as ["Rates DE"]
+  header_row: auto      # auto-detect, or a fixed Excel row number such as 7
+  header_scan_rows: 30  # how far down auto-detection looks
+
+output:
+  directory: output
+  overwrite: false      # never replace an existing report file
+
+# For every field: accepted header names (case and spaces ignored), and an optional
+# Excel column letter used when no header matches.
+column_mappings:
+  origin:             {names: [origin, from, from location, start location, pol], column: D}
+  destination:        {names: [destination, to, to location, end location, pod], column: F}
+  service:            {names: [transport service, service], column: H}
+  mode:               {names: [transportation mode, transport mode, mode], column: J}
+  container_type:     {names: [container type, equipment type, equipment], column: L}
+  depot:              {names: [depot, depot code, empty depot], column: N}
+  route_code:         {names: [route id, route code, route identification], column: P}
+  contract_no:        {names: [contract number, contract no, contract], column: B}
+  currency:           {names: [currency, curr], column: S}
+  rate_basis:         {names: [rate basis, basis, per], column: U}
+  base_amount:        {names: [base amount, base rate, base], column: W}
+  additional_charges: {names: [additional charges, surcharges, add. charges], column: Y}
+  valid_from:         {names: [valid from, validity start, start date], column: AB}
+  valid_to:           {names: [valid to, validity end, end date], column: AD}
+
+required_fields: [origin, destination, service, mode, container_type, contract_no, currency, rate_basis, base_amount, valid_from, valid_to]
+
+# Identifiers that must keep leading zeros
+text_identifiers: [contract_no, route_code, depot]
+
+container_type_aliases:
+  "20": 20GP
+  20DV: 20GP
+  "20'GP": 20GP
+  "40": 40GP
+  40DV: 40GP
+  40HQ: 40HC
+  "40'HC": 40HC
+  45HQ: 45HC
+  40RH: 40RF
+  40REEFER: 40RF
+
+currencies: [EUR, USD, GBP, CHF, PLN, SEK, DKK, NOK, CZK]
+
+matching:
+  # attributes that build the composite identifier (route is matched separately)
+  key_attributes: [contract_no, service, mode, container_type, depot, rate_basis]
+  route_attributes: [origin, destination]   # direction matters: A-B is not B-A
+  # a record pair is compared only if both validity periods overlap
+  require_overlapping_validity: true
+
+calculation:
+  # if false, a missing additional charge makes the record invalid instead of counting as 0
+  missing_additional_charges_as_zero: false
+
+tolerance:
+  absolute: 0.01        # differences up to 1 cent count as "no change"
+  percent: 0.0          # or set e.g. 0.5 to ignore changes under 0.5 %
+
+statuses:
+  no_change: "Matched – No Change"
+  increased: "Rate Increased"
+  decreased: "Rate Decreased"
+  new: "Newly Added Rate"
+  missing: "Missing Rate"
+  duplicate: "Duplicate Record"
+  invalid: "Invalid Record"
+  exception: "Data Quality Exception"
